@@ -1,8 +1,6 @@
 #!/bin/sh
 set -eu
 
-root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-
 require_cmd() {
   if ! command -v "$1" >/dev/null 2>&1; then
     printf '%s\n' "Required command not found: $1" >&2
@@ -17,8 +15,11 @@ strict=${CHECK_RELEASE_STRICT:-1}
 release_version=${RELEASE_VERSION:-${AWSCLI_VERSION:-}}
 
 if [ -z "$release_version" ]; then
-  release_version=$(curl -fsSL "https://api.github.com/repos/aws/aws-cli/tags?per_page=1" \
-    | awk -F'"' '/"name":/ {print $4; exit}')
+  if ! changelog=$(curl -fsSL 'https://raw.githubusercontent.com/aws/aws-cli/v2/CHANGELOG.rst'); then
+    printf '%s\n' "Unable to download the AWS CLI v2 changelog." >&2
+    exit 1
+  fi
+  release_version=$(printf '%s\n' "$changelog" | awk '/^2\.[0-9]+\.[0-9]+$/ { print; exit }')
 fi
 
 case "$release_version" in

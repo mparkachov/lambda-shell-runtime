@@ -121,7 +121,7 @@ To check whether a release is needed without building anything, run:
 make check-release
 ```
 
-This checks the latest AWS CLI v2 version (via the AWS CLI GitHub tags) against existing Git tags, and verifies the
+This compares the latest stable version from the AWS CLI v2 changelog with existing Git tags and verifies that the
 versioned AWS CLI downloads are available for both architectures.
 
 To delete the current GitHub release and tag (so you can re-run `make release`), run:

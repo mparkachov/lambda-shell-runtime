@@ -76,3 +76,29 @@ Describe 'response streaming'
     The status should be success
   End
 End
+
+Describe 'release version check'
+  Mock git
+    exit 1
+  End
+
+  Mock curl
+    case "$2" in
+      https://raw.githubusercontent.com/aws/aws-cli/v2/CHANGELOG.rst)
+        printf '%s\n' 'CHANGELOG' '2.45.0-credsd-preview' '2.44.8' '2.44.7'
+        ;;
+      https://awscli.amazonaws.com/awscli-exe-linux-aarch64-2.44.8.zip|\
+      https://awscli.amazonaws.com/awscli-exe-linux-x86_64-2.44.8.zip)
+        exit 0
+        ;;
+      *) exit 1 ;;
+    esac
+  End
+
+  It 'selects the latest stable AWS CLI v2 version'
+    export RELEASE_VERSION= AWSCLI_VERSION= GITHUB_OUTPUT=
+    When run script ./scripts/check_release.sh
+    The status should be success
+    The output should equal 'Release version 2.44.8 does not exist; proceeding.'
+  End
+End
