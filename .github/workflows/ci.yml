@@ -16,12 +16,12 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           submodules: recursive
 
       - name: Set up SAM CLI
-        uses: aws-actions/setup-sam@v2
+        uses: aws-actions/setup-sam@v3
 
       - name: Build layer (amd64)
         run: make build-amd64
@@ -43,7 +43,7 @@ jobs:
 
       - name: Upload smoke test report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: shellspec-smoke-junit
           path: report/smoke/results_junit.xml
@@ -51,7 +51,7 @@ jobs:
 
       - name: Upload unit test report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: shellspec-unit-junit
           path: report/unit/results_junit.xml
@@ -59,7 +59,7 @@ jobs:
 
       - name: Upload integration test report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: shellspec-integration-junit
           path: report/integration/results_junit.xml
@@ -67,7 +67,7 @@ jobs:
 
       - name: Publish smoke test report
         if: always()
-        uses: dorny/test-reporter@v1
+        uses: dorny/test-reporter@v3
         with:
           name: shellspec-smoke
           path: report/smoke/results_junit.xml
@@ -76,7 +76,7 @@ jobs:
 
       - name: Publish unit test report
         if: always()
-        uses: dorny/test-reporter@v1
+        uses: dorny/test-reporter@v3
         with:
           name: shellspec-unit
           path: report/unit/results_junit.xml
@@ -85,7 +85,7 @@ jobs:
 
       - name: Publish integration test report
         if: always()
-        uses: dorny/test-reporter@v1
+        uses: dorny/test-reporter@v3
         with:
           name: shellspec-integration
           path: report/integration/results_junit.xml
@@ -98,7 +98,7 @@ jobs:
 
       - name: Configure AWS credentials (OIDC)
         if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-        uses: aws-actions/configure-aws-credentials@v4
+        uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
           aws-region: ${{ vars.AWS_REGION }}
