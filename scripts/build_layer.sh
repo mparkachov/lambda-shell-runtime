@@ -76,7 +76,7 @@ elif [ "$arch" = "$host" ]; then
 else
   container_id=$(docker run -d --platform "$platform" public.ecr.aws/amazonlinux/amazonlinux:2023 sleep infinity)
   docker exec "$container_id" sh -c "dnf -y update \
-    && dnf -y install curl-minimal unzip jq \
+    && dnf -y install curl-minimal unzip jq binutils \
     && dnf clean all"
   docker exec -e AWSCLI_VERSION="$awscli_version" "$container_id" sh -c "arch=\$(uname -m) \
     && case \"\$arch\" in \
@@ -93,6 +93,9 @@ else
     && cd /tmp \
     && unzip -q awscliv2.zip \
     && ./aws/install -i /opt/aws-cli -b /opt/bin \
+    && for lib in /opt/aws-cli/v2/current/dist/libpython*.so*; do \
+      if [ -f \"\$lib\" ]; then strip --strip-debug \"\$lib\" || exit 1; fi; \
+    done \
     && rm -rf /tmp/aws /tmp/awscliv2.zip"
 fi
 

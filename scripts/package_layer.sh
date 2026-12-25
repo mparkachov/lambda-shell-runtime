@@ -171,14 +171,29 @@ for metadata_file in SAR_README.md LICENSE; do
   cp "$root/$metadata_file" "$dist_dir/$metadata_file"
 done
 
-# Keep the AWS CLI installer's current symlink relative to the extracted layer.
 aws_cli_v2="$layer_root/aws-cli/v2"
+if [ ! -x "$aws_cli_v2/$aws_version/dist/aws" ]; then
+  printf '%s\n' "AWS CLI executable not found under $aws_cli_v2/$aws_version/dist. Run scripts/build_layer.sh first." >&2
+  exit 1
+fi
+
+replacement_dir=$(mktemp -d "$layer_root/.package.XXXXXX")
+trap 'rm -rf "$replacement_dir"' EXIT
+
+# SAM dereferences layer symlinks. Run AWS CLI next to its bundled libraries.
+cat > "$replacement_dir/aws" <<LAUNCHER
+#!/bin/sh
+bin_dir=\$(CDPATH='' cd -- "\$(dirname -- "\$0")" && pwd) || exit 1
+exec "\$bin_dir/../aws-cli/v2/$aws_version/dist/aws" "\$@"
+LAUNCHER
+chmod +x "$replacement_dir/aws"
+mv -f "$replacement_dir/aws" "$layer_root/bin/"
+
+# Keep the AWS CLI installer's current symlink relative to the extracted layer.
 if [ -L "$aws_cli_v2/current" ]; then
   current_target=$(readlink "$aws_cli_v2/current")
   case "$current_target" in
     /opt/aws-cli/v2/*)
-      replacement_dir=$(mktemp -d "$layer_root/.aws-current.XXXXXX")
-      trap 'rm -rf "$replacement_dir"' EXIT
       ln -s "${current_target#/opt/aws-cli/v2/}" "$replacement_dir/current"
       mv -f "$replacement_dir/current" "$aws_cli_v2/"
       ;;

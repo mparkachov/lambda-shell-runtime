@@ -105,7 +105,7 @@ No additional response validation is performed.
 
 ## Non-POSIX tooling (dev/build/test/release)
 Documented exceptions used by this repo:
-- Build/package: Docker (layer build), zip (layer packaging)
+- Build/package: Docker (layer build), GNU strip (AWS CLI Python debug symbols), zip (layer packaging)
 - Test: ShellSpec (vendored test runner), AWS SAM CLI (`sam`) + Docker (integration tests)
 - Release/ops: AWS CLI (`aws`) (aws-setup/aws-check/publish/deploy/release), AWS SAM CLI (`sam`) (package/publish/release), Git (release/tag automation), curl (release checks/aws-check/deploy)
 

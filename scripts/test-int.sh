@@ -269,16 +269,21 @@ TEMPLATE
   export DOCKER_DEFAULT_PLATFORM="linux/$arch"
   export SAM_CLI_TELEMETRY=0
 
-  if ! sam local invoke HelloFunction \
+  if sam local invoke HelloFunction \
     --template "$template" \
     --event "$event" \
-    >"$response" 2>"$log"; then
-    cat "$log" >&2
-    exit 1
+    --force-image-build \
+    >"$response" 2>"$log" &&
+    grep -Eq '"input"[[:space:]]*:' "$response" &&
+    grep -Eq '"aws_cli"[[:space:]]*:[[:space:]]*"aws-cli/' "$response"; then
+    return 0
   fi
 
-  grep -Eq '"input"[[:space:]]*:' "$response"
-  grep -Eq '"aws_cli"[[:space:]]*:[[:space:]]*"aws-cli/' "$response"
+  printf '%s\n' "SAM invocation did not return the expected handler response." >&2
+  cat "$response" >&2
+  printf '\n' >&2
+  cat "$log" >&2
+  return 1
 }
 
 run_streaming() {
