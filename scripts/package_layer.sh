@@ -171,6 +171,20 @@ for metadata_file in SAR_README.md LICENSE; do
   cp "$root/$metadata_file" "$dist_dir/$metadata_file"
 done
 
+# Keep the AWS CLI installer's current symlink relative to the extracted layer.
+aws_cli_v2="$layer_root/aws-cli/v2"
+if [ -L "$aws_cli_v2/current" ]; then
+  current_target=$(readlink "$aws_cli_v2/current")
+  case "$current_target" in
+    /opt/aws-cli/v2/*)
+      replacement_dir=$(mktemp -d "$layer_root/.aws-current.XXXXXX")
+      trap 'rm -rf "$replacement_dir"' EXIT
+      ln -s "${current_target#/opt/aws-cli/v2/}" "$replacement_dir/current"
+      mv -f "$replacement_dir/current" "$aws_cli_v2/"
+      ;;
+  esac
+fi
+
 zip_path="$dist_dir/lambda-shell-runtime-$arch.zip"
 rm -f "$zip_path"
 

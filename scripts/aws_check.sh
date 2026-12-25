@@ -78,7 +78,7 @@ extract_s3_uris() {
       content_indent = -1
     }
     function trim(s) { sub(/^[[:space:]]+/, "", s); sub(/[[:space:]]+$/, "", s); return s }
-    function strip_quotes(s) { s = trim(s); gsub(/^[\"\047]|[\"\047]$/, "", s); return s }
+    function strip_quotes(s) { s = trim(s); gsub(/^["\047]|["\047]$/, "", s); return s }
     function add_uri(uri) {
       uri = strip_quotes(uri)
       if (uri ~ /^s3:\/\//) {
@@ -113,7 +113,7 @@ extract_s3_uris() {
       if (stripped ~ /^#/) next
 
       line = raw
-      while (match(line, /s3:\/\/[^[:space:]\"<>]+/)) {
+      while (match(line, /s3:\/\/[^[:space:]"<>]+/)) {
         uri = substr(line, RSTART, RLENGTH)
         add_uri(uri)
         line = substr(line, RSTART + RLENGTH)

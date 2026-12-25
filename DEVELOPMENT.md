@@ -115,6 +115,9 @@ It:
 - renders the wrapper template with the arm64/amd64 ApplicationIds and publishes the wrapper application
 - uploads SAR artifacts under `S3_PREFIX/<version>/<arch>`
 
+After publishing a new GitHub release, the workflow keeps the 10 most recently published stable releases and deletes
+older releases and their tags. This cleanup applies to GitHub releases with AWS CLI v2 version tags.
+
 To check whether a release is needed without building anything, run:
 
 ```sh

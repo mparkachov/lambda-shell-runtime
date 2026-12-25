@@ -211,3 +211,7 @@ gh release create "$version" \
   "dist/lambda-shell-runtime-amd64-$version.zip" \
   --title "$version" \
   --generate-notes
+
+if [ -n "${GITHUB_OUTPUT:-}" ]; then
+  printf '%s\n' 'release_published=true' >> "$GITHUB_OUTPUT"
+fi

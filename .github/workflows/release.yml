@@ -51,9 +51,30 @@ jobs:
           aws-region: ${{ vars.AWS_REGION }}
 
       - name: Release
+        id: release
         if: steps.check.outputs.release_needed == 'true'
         env:
           S3_BUCKET: ${{ vars.S3_BUCKET }}
           GH_TOKEN: ${{ github.token }}
           AWSCLI_VERSION: ${{ steps.check.outputs.release_version }}
         run: make release
+
+      - name: Prune old releases and tags
+        if: steps.release.outputs.release_published == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: sh
+        run: |
+          releases=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '
+            .[]
+            | select(.draft == false and .prerelease == false)
+            | select(.tag_name | test("^2\\.[0-9]+\\.[0-9]+$"))
+            | [.published_at, .tag_name] | @tsv
+          ')
+          old_tags=$(printf '%s\n' "$releases" | LC_ALL=C sort -r | awk 'NR > 10 { print $2 }')
+
+          for tag in $old_tags; do
+            printf 'Pruning GitHub release and tag %s\n' "$tag"
+            gh release delete "$tag" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag
+            sleep 2
+          done
